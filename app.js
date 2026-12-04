@@ -64,17 +64,6 @@ var lyr_Route = new ol.layer.Vector({
   style: function (f) { return arrowStyles(f, ROUTE_COLOR, ROUTE_EDGE, 3.5, [12, 9]); },
   interactive: false
 });
-var lyr_AreaLabels = new ol.layer.Vector({
-  maxZoom: 8.9, // the basemap draws its own WEST BANK label from about zoom 9, so ours only fills the gap below that
-  source: new ol.source.Vector({features: kind('area_label')}), declutter: true, interactive: false,
-  style: function (f) {
-    return new ol.style.Style({text: new ol.style.Text({text: f.get('label'),
-      font: "bold 14px 'Noto Sans KR','Noto Sans CJK KR',sans-serif",
-      fill: new ol.style.Fill({color: '#374151'}), stroke: new ol.style.Stroke({color: '#fff', width: 4}),
-      backgroundFill: new ol.style.Fill({color: 'rgba(255,255,255,0.88)'}),
-      padding: [3, 6, 3, 6]})});
-  }
-});
 var pointSrc = new ol.source.Vector({features: kind('herd').concat(kind('journey'))});
 var lyr_Points = new ol.layer.Vector({source: pointSrc, style: function (f) {
   var herd = f.get('kind') === 'herd';
@@ -97,7 +86,7 @@ var lyr_PointLabels = new ol.layer.Vector({source: pointSrc, declutter: true, in
 }});
 
 var view = new ol.View({center: ol.proj.fromLonLat([35.2, 31.95]), zoom: 8});
-var map = new ol.Map({target: 'map', layers: [lyr_Imagery, lyr_Base, lyr_Hybrid, lyr_Density, lyr_Lot, lyr_Route, lyr_Line, lyr_Points, lyr_PointLabels, lyr_AreaLabels], view: view,
+var map = new ol.Map({target: 'map', layers: [lyr_Imagery, lyr_Base, lyr_Hybrid, lyr_Density, lyr_Lot, lyr_Route, lyr_Line, lyr_Points, lyr_PointLabels], view: view,
   controls: ol.control.defaults.defaults({attribution: false})});
 var EXTENT = ol.proj.transformExtent([33.9, 30.3, 36.8, 33.75], 'EPSG:4326', 'EPSG:3857');
 function fit() { var mob = window.matchMedia('(max-width:650px)').matches; view.fit(EXTENT, {size: map.getSize(), padding: mob ? [24, 16, 24, 16] : [30, 60, 40, 420]}); }
@@ -112,7 +101,7 @@ var lg = '<div class="t">장소 / Places</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>소돔(위치 미확정) / Sodom (location uncertain)</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
  '<div class="t" style="display:flex;align-items:flex-start;gap:6px"><label style="flex:1"><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label>' +
- '<button type="button" id="denToggle" aria-expanded="true" style="flex:none;border:1px solid #bbb;background:#fff;border-radius:4px;padding:0 6px;font-size:12px;cursor:pointer;line-height:20px">▾ 접기</button></div>' +
+ '<button type="button" id="denToggle" aria-expanded="true" style="flex:none;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font-weight:bold;border-radius:5px;padding:1px 9px;font-size:12px;cursor:pointer;line-height:20px;box-shadow:0 1px 2px rgba(0,0,0,.3)">▾ 접기</button></div>' +
  '<div id="denBody">';
 for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + '"></span>' + CLS_LABEL[i] + ' /km²</div>';
 lg += '<div><small>방목지 경계가 아닙니다. 상업 농장의 양과 염소도 포함합니다. / Not grazing boundaries; includes commercial farms. 약 10 km 격자 / ~10 km grid.</small></div>';
