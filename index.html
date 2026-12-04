@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="initial-scale=1,maximum-scale=1,width=device-width">
+<title>아브라함의 목축 장소와 오늘의 목축 지역 / Abraham's Pastoral Places and Pastoral Areas Today</title>
+<link rel="stylesheet" href="ol.css">
+<style>
+html,body{height:100%;margin:0;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;color:#172033}
+#map{width:100%;height:100%}
+.ol-control button{background:#f8f8f8!important;color:#444!important;border-radius:0}
+#legend{position:absolute;left:56px;top:8px;z-index:2;background:rgba(255,255,255,.93);border-radius:8px;padding:8px 12px;box-shadow:0 1px 6px rgba(0,0,0,.35);font-size:13px;line-height:1.5;max-width:330px;max-height:70vh;overflow-y:auto;box-sizing:border-box}
+#legend summary{outline:none}
+#legend .t{font-weight:bold;font-size:13.5px;margin:4px 0 2px}
+#legend .t:first-child{margin-top:0}
+#legend .i{display:flex;align-items:center;gap:7px;margin-top:2px}
+#legend .dot{width:14px;height:14px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#legend .sw{width:18px;height:12px;flex:none;border:1px solid rgba(0,0,0,.25)}
+#legend .ln{width:22px;height:0;flex:none}
+#legend label{cursor:pointer}
+#legend small{color:#555}
+#popup{position:absolute;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.4);padding:10px 14px 8px;min-width:230px;max-width:360px;bottom:14px;left:-120px;font-size:14.5px;line-height:1.4;z-index:1100}
+#popup:after{content:"";position:absolute;top:100%;left:112px;border:9px solid transparent;border-top-color:#fff}
+#popup-closer{position:absolute;top:2px;right:8px;text-decoration:none;color:#666;font-size:20px}
+#popup h3{margin:0 18px 4px 0;font-size:16px}
+#popup ul.desc{list-style:disc;padding-left:1.1em;margin:0}
+#popup ul.desc li{margin-bottom:.3em}
+#popup .src,#popup .src a{font-size:12.5px}
+#popup p.gm{margin:.3em 0 .2em}
+#popup .pg{max-height:42vh;overflow-y:auto}
+#haran{position:absolute;right:14px;top:14px;z-index:1;width:190px;background:rgba(255,255,255,.93);border-radius:8px;padding:6px 10px;box-shadow:0 1px 6px rgba(0,0,0,.35);font-size:12.5px;line-height:1.35;text-align:center}
+#haran .ar{display:block;margin:0 auto 2px;width:34px;height:44px;transform:rotate(30deg)}
+#credits{position:absolute;right:0;bottom:0;z-index:2;background:rgba(255,255,255,.85);font-size:11px;padding:2px 6px;max-width:60vw;line-height:1.35}
+#credits summary{cursor:pointer}
+#credits a{color:#1d4ed8}
+.ol-attribution{display:none}
+.ol-overlay-container{z-index:1100!important}
+@media(max-width:650px){#legend{font-size:12px;max-width:60vw;max-height:40vh}#haran{width:120px;font-size:10.5px;padding:4px 6px;right:6px;top:6px}#haran .ar{width:24px;height:30px}#popup{max-width:80vw}}
+</style>
+</head>
+<body>
+<div id="map">
+ <div id="popup" style="display:none"><a href="#" id="popup-closer">&times;</a><div id="popup-content" class="pg"></div></div>
+ <div id="haran">
+  <svg class="ar" viewBox="0 0 34 44"><path d="M17 2 L30 20 L21 20 L21 42 L13 42 L13 20 L4 20 Z" fill="#475569"/></svg>
+  북동쪽 하란 방향<br>Toward Haran (northeast)<br><b>설교에 나온 부분</b><br>(the part mentioned in the sermon)
+ </div>
+ <details id="legend" open><summary class="t" style="cursor:pointer">범례 / Legend</summary><div id="legend-body"></div></details>
+ <details id="credits"><summary>출처 / Credits</summary>
+  <div>양과 염소 밀도: FAO GLW4 2020 (CC BY 4.0, Gilbert et al.), 모델 추정치 / Sheep and goat density: FAO Gridded Livestock of the World 4, 2020 (CC BY 4.0, Gilbert et al.), model estimate.<br>
+  좌표 / Coordinates: Wikidata (CC0), Tel Haror: openbible.info.<br>
+  바탕지도 / Basemap: Powered by Esri &middot; &copy; Esri and its data providers.<br>
+  지역 설명 출처는 각 지역 팝업에 있음 / Region sources are in each region popup.<br>
+  성경 구절 / Bible references: 개역개정 (대한성서공회) 장절 표기.</div>
+ </details>
+</div>
+<script src="ol.js"></script>
+<script src="olms.js"></script>
+<script src="glw4_density.js"></script>
+<script src="features.js"></script>
+<script src="layers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
