@@ -1,6 +1,6 @@
 var fmt = new ol.format.GeoJSON();
 var proj = {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'};
-var COLORS = ['rgba(242,240,247,0.55)','rgba(203,201,226,0.60)','rgba(158,154,200,0.62)','rgba(117,107,177,0.65)','rgba(84,39,143,0.68)'];
+var COLORS = ['rgba(242,240,247,0.40)','rgba(203,201,226,0.43)','rgba(158,154,200,0.45)','rgba(117,107,177,0.47)','rgba(84,39,143,0.49)'];
 var CLS_LABEL = ['1-10','10-30','30-80','80-150','150+'];
 var RED = 'rgba(220,38,38,1)', BLACK = 'rgba(17,24,39,1)', ORANGE = 'rgba(217,119,6,1)', LOT_BORDER = 'rgba(180,83,9,1)', GREEN = 'rgba(21,94,60,1)';
 
@@ -64,6 +64,16 @@ var lyr_Route = new ol.layer.Vector({
   style: function (f) { return arrowStyles(f, ROUTE_COLOR, ROUTE_EDGE, 3.5, [12, 9]); },
   interactive: false
 });
+var lyr_AreaLabels = new ol.layer.Vector({
+  source: new ol.source.Vector({features: kind('area_label')}), declutter: true, interactive: false,
+  style: function (f) {
+    return new ol.style.Style({text: new ol.style.Text({text: f.get('label'),
+      font: "bold 14px 'Noto Sans KR','Noto Sans CJK KR',sans-serif",
+      fill: new ol.style.Fill({color: '#374151'}), stroke: new ol.style.Stroke({color: '#fff', width: 4}),
+      backgroundFill: new ol.style.Fill({color: 'rgba(255,255,255,0.88)'}),
+      padding: [3, 6, 3, 6]})});
+  }
+});
 var pointSrc = new ol.source.Vector({features: kind('herd').concat(kind('journey'))});
 var lyr_Points = new ol.layer.Vector({source: pointSrc, style: function (f) {
   var herd = f.get('kind') === 'herd';
@@ -86,7 +96,7 @@ var lyr_PointLabels = new ol.layer.Vector({source: pointSrc, declutter: true, in
 }});
 
 var view = new ol.View({center: ol.proj.fromLonLat([35.2, 31.95]), zoom: 8});
-var map = new ol.Map({target: 'map', layers: [lyr_Imagery, lyr_Base, lyr_Hybrid, lyr_Density, lyr_Lot, lyr_Route, lyr_Line, lyr_Points, lyr_PointLabels], view: view,
+var map = new ol.Map({target: 'map', layers: [lyr_Imagery, lyr_Base, lyr_Hybrid, lyr_Density, lyr_Lot, lyr_Route, lyr_Line, lyr_Points, lyr_PointLabels, lyr_AreaLabels], view: view,
   controls: ol.control.defaults.defaults({attribution: false})});
 var EXTENT = ol.proj.transformExtent([33.9, 30.3, 36.8, 33.75], 'EPSG:4326', 'EPSG:3857');
 function fit() { var mob = window.matchMedia('(max-width:650px)').matches; view.fit(EXTENT, {size: map.getSize(), padding: mob ? [24, 16, 24, 16] : [30, 60, 40, 420]}); }
