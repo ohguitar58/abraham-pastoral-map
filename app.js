@@ -15,14 +15,15 @@ function textStyle(txt, color, off, size, offx) {
   return new ol.style.Text({text: txt, font: (size || 13) + "px 'Noto Sans KR','Noto Sans CJK KR',sans-serif", fill: new ol.style.Fill({color: color || '#172033'}),
     stroke: new ol.style.Stroke({color: '#fff', width: 3.5}), offsetY: off || 0, offsetX: offx || 0, textAlign: 'center', overflow: true});
 }
+/* Lot's Jordan plain and Sodom: identical styling; only the border differs (Lot solid, Sodom dashed). */
 var lyr_Lot = new ol.layer.Vector({
   source: new ol.source.Vector({features: kind('lot_region').concat(kind('sodom'))}),
   style: function (f) {
     var sod = f.get('kind') === 'sodom';
     return new ol.style.Style({
-      stroke: new ol.style.Stroke({color: LOT_BORDER, width: sod ? 2 : 3.5, lineDash: sod ? [2, 7] : [12, 6], lineCap: 'round'}),
-      fill: new ol.style.Fill({color: sod ? 'rgba(217,119,6,0.10)' : 'rgba(217,119,6,0.34)'}),
-      text: textStyle(f.get('label'), '#92400e', sod ? 70 : 0, sod ? 12 : 13.5, sod ? 0 : 110)});
+      stroke: new ol.style.Stroke({color: LOT_BORDER, width: 3.5, lineDash: sod ? [12, 6] : null, lineCap: 'round'}),
+      fill: new ol.style.Fill({color: 'rgba(217,119,6,0.34)'}),
+      text: textStyle(f.get('label'), '#92400e', sod ? 70 : 0, 13.5, sod ? 0 : 110)});
   }
 });
 var lyr_Line = new ol.layer.Vector({
@@ -96,7 +97,8 @@ var lg = '<div class="t">장소 / Places</div>' +
  '<div class="i"><span class="dot" style="background:' + RED + '"></span>목축 지점(번호는 창세기 순서) / Herding stops (Genesis order)</div>' +
  '<div class="i"><span class="dot" style="background:' + BLACK + '"></span>다른 행보 지점 / Other journey stops</div>' +
  '<div class="i"><span class="ln" style="border-top:2px dashed rgba(100,116,139,.9)"></span>여정 연결선(번호 순, 직선·실제 경로 아님) / Connectors (numbered order, not the actual route)</div>' +
- '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>롯이 택한 요단 지역 / Lot\'s Jordan plain</div>' +
+ '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px solid ' + LOT_BORDER + '"></span>롯이 택한 요단 지역 / Lot\'s Jordan plain</div>' +
+ '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>소돔(위치 미확정) / Sodom (location uncertain)</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
  '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>';
 for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + '"></span>' + CLS_LABEL[i] + ' /km²</div>';

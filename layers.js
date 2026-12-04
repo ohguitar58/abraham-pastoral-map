@@ -1,7 +1,7 @@
-/* Basemap: Esri Charted Territory (public style, no API key), patched like the Hosea map.
-   Neutral-labeling patch (this map): boundary lines, country/province labels and disputed
-   labels and the Colormap tint (colors differ by country) are removed from the style so no borders or state names are drawn. */
-var HIDE_SOURCE_LAYERS = ['Boundary line','Admin0 point','Admin1 area/label','Admin2 area/label','Disputed label point','Continent','Graticule','Graticule/label','Colormap'];
+/* Basemap: Esri Charted Territory (public style, no API key), used UNPATCHED - the same style
+   and tiles as his jezreel3-map (Necho march map). Jonathan's decision (2026-12-03, Slack C0CH86QMSGK):
+   show the basemap with country borders and names like that map. Note: this labels the whole area
+   incl. the West Bank as ISRAEL, shows the Gaza Strip label, admin names, graticule and country tints. */
 
 /* Optional satellite basemap (Esri World Imagery, raster, free with attribution) +
    labels-only overlay built from the same neutral-filtered vector style:
@@ -32,7 +32,6 @@ var basemapReady = fetch('https://www.arcgis.com/sharing/rest/content/items/1c36
       delete src.url;
       src.tiles = ['https://basemaps.arcgis.com/arcgis/rest/services/World_Basemap_v2/VectorTileServer/tile/{z}/{y}/{x}.pbf'];
     });
-    style.layers = style.layers.filter(function (l) { return HIDE_SOURCE_LAYERS.indexOf(l['source-layer']) < 0; });
     return olms.applyStyle(lyr_Base, style, 'esri');
   })
   .then(function () {
