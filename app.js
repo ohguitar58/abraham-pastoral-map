@@ -98,11 +98,11 @@ var lg = '<div class="t">장소 / Places</div>' +
  '<div class="i"><span class="ln" style="border-top:2px dashed rgba(100,116,139,.9)"></span>여정 연결선(번호 순, 직선·실제 경로 아님) / Connectors (numbered order, not the actual route)</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>롯이 택한 요단 지역 / Lot\'s Jordan plain</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
- '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>' +
- '<div class="t"><label><input type="checkbox" id="chkSat"> 위성 사진으로 보기 / Satellite imagery</label></div>';
+ '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>';
 for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + '"></span>' + CLS_LABEL[i] + ' /km²</div>';
 lg += '<div><small>방목지 경계가 아닙니다. 상업 농장의 양과 염소도 포함합니다. / Not grazing boundaries; includes commercial farms. 약 10 km 격자 / ~10 km grid.</small></div>';
 lg += '<div><small><b>현대 모델 추정치로 아브라함 시대와 다를 수 있습니다. / Modern model estimate; conditions in Abraham\'s time may have differed.</b></small></div>';
+lg += '<div class="t"><label><input type="checkbox" id="chkSat"> 위성 사진으로 보기 / Satellite imagery</label></div>';
 document.getElementById('legend-body').innerHTML = lg;
 if (window.matchMedia('(max-width:650px)').matches) document.getElementById('legend').removeAttribute('open');
 document.getElementById('chkDensity').addEventListener('change', function (e) { lyr_Density.setVisible(e.target.checked); });
