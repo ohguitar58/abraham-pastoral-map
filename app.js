@@ -58,10 +58,10 @@ function arrowStyles(f, color, edge, width, dash) {
   });
   return styles;
 }
-var ROUTE_COLOR = 'rgba(100,116,139,0.95)', ROUTE_EDGE = 'rgba(51,65,85,0.95)';
+var ROUTE_COLOR = 'rgba(185,28,28,0.97)', ROUTE_EDGE = 'rgba(127,29,29,1)';
 var lyr_Route = new ol.layer.Vector({
   source: new ol.source.Vector({features: kind('route')}),
-  style: function (f) { return arrowStyles(f, ROUTE_COLOR, ROUTE_EDGE, 3.5, [12, 9]); },
+  style: function (f) { return [new ol.style.Style({stroke: new ol.style.Stroke({color: 'rgba(255,255,255,0.85)', width: 6.5})})].concat(arrowStyles(f, ROUTE_COLOR, ROUTE_EDGE, 3.5, [12, 9])); },
   interactive: false
 });
 var pointSrc = new ol.source.Vector({features: kind('herd').concat(kind('journey'))});
@@ -96,7 +96,7 @@ fit();
 var lg = '<div class="t">장소 / Places</div>' +
  '<div class="i"><span class="dot" style="background:' + RED + '"></span>목축 지점(번호는 창세기 순서) / Herding stops (Genesis order)</div>' +
  '<div class="i"><span class="dot" style="background:' + BLACK + '"></span>다른 행보 지점 / Other journey stops</div>' +
- '<div class="i"><span class="ln" style="border-top:2px dashed rgba(100,116,139,.9)"></span>여정 연결선(번호 순, 직선·실제 경로 아님) / Connectors (numbered order, not the actual route)</div>' +
+ '<div class="i"><span class="ln" style="border-top:3px dashed rgba(185,28,28,.97)"></span>아브라함 이동 경로 / Abraham\'s journey route</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px solid ' + LOT_BORDER + '"></span>롯이 택한 요단 지역 / Lot\'s Jordan plain</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>소돔(위치 미확정) / Sodom (location uncertain)</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
