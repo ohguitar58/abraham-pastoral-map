@@ -1,7 +1,6 @@
 var fmt = new ol.format.GeoJSON();
 var proj = {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'};
-var COLORS = ['rgba(230,230,230,0.30)','rgba(180,180,180,0.36)','rgba(130,130,130,0.42)','rgba(80,80,80,0.48)','rgba(25,25,25,0.55)'];
-var HALO = ['rgba(230,230,230,0.14)','rgba(180,180,180,0.16)','rgba(130,130,130,0.19)','rgba(80,80,80,0.21)','rgba(25,25,25,0.24)'];
+var DENS_COLOR = 'rgba(90,90,90,0.45)', DENS_HALO = 'rgba(90,90,90,0.18)';
 var DENS_R = [6, 8, 10, 12, 14];
 var CLS_LABEL = ['1-10','10-30','30-80','80-150','150+'];
 var RED = 'rgba(220,38,38,1)', BLACK = 'rgba(17,24,39,1)', ORANGE = 'rgba(217,119,6,1)', LOT_BORDER = 'rgba(180,83,9,1)', GREEN = 'rgba(21,94,60,1)';
@@ -19,8 +18,8 @@ var lyr_Density = new ol.layer.Vector({
   style: function (f) {
     var cls = f.get('cls');
     return [
-      new ol.style.Style({image: new ol.style.Circle({radius: DENS_R[cls] * 1.4, fill: new ol.style.Fill({color: HALO[cls]})})}),
-      new ol.style.Style({image: new ol.style.Circle({radius: DENS_R[cls], fill: new ol.style.Fill({color: COLORS[cls]})})})
+      new ol.style.Style({image: new ol.style.Circle({radius: DENS_R[cls] * 1.4, fill: new ol.style.Fill({color: DENS_HALO})})}),
+      new ol.style.Style({image: new ol.style.Circle({radius: DENS_R[cls], fill: new ol.style.Fill({color: DENS_COLOR})})})
     ];
   },
   interactive: false
@@ -127,7 +126,8 @@ var lg = '<div class="t">장소 / Places</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>소돔(위치 미확정) / Sodom (location uncertain)</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
  '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>';
-for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + ';border-radius:50%;width:12px"></span>' + CLS_LABEL[i] + ' /km²</div>';
+for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + DENS_COLOR + ';border:none;border-radius:50%;width:' + (DENS_R[i] * 1.5) + 'px;height:' + (DENS_R[i] * 1.5) + 'px"></span>' + CLS_LABEL[i] + ' /km²</div>';
+lg += '<div><small>원의 크기가 밀도를 나타냅니다. / Circle size shows density.</small></div>';
 lg += '<div><small>방목지 경계가 아닙니다. 상업 농장의 양과 염소도 포함합니다. / Not grazing boundaries; includes commercial farms. 약 10 km 격자 / ~10 km grid.</small></div>';
 lg += '<div><small><b>현대 모델 추정치로 아브라함 시대와 다를 수 있습니다. / Modern model estimate; conditions in Abraham\'s time may have differed.</b></small></div>';
 lg += '<div class="t"><label><input type="checkbox" id="chkSat"> 위성 사진으로 보기 / Satellite imagery</label></div>';
