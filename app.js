@@ -65,6 +65,7 @@ var lyr_Route = new ol.layer.Vector({
   interactive: false
 });
 var lyr_AreaLabels = new ol.layer.Vector({
+  maxZoom: 8.9, // the basemap draws its own WEST BANK label from about zoom 9, so ours only fills the gap below that
   source: new ol.source.Vector({features: kind('area_label')}), declutter: true, interactive: false,
   style: function (f) {
     return new ol.style.Style({text: new ol.style.Text({text: f.get('label'),
@@ -110,13 +111,20 @@ var lg = '<div class="t">장소 / Places</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px solid ' + LOT_BORDER + '"></span>롯이 택한 요단 지역 / Lot\'s Jordan plain</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>소돔(위치 미확정) / Sodom (location uncertain)</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
- '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>';
+ '<div class="t" style="display:flex;align-items:flex-start;gap:6px"><label style="flex:1"><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label>' +
+ '<button type="button" id="denToggle" aria-expanded="true" style="flex:none;border:1px solid #bbb;background:#fff;border-radius:4px;padding:0 6px;font-size:12px;cursor:pointer;line-height:20px">▾ 접기</button></div>' +
+ '<div id="denBody">';
 for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + '"></span>' + CLS_LABEL[i] + ' /km²</div>';
 lg += '<div><small>방목지 경계가 아닙니다. 상업 농장의 양과 염소도 포함합니다. / Not grazing boundaries; includes commercial farms. 약 10 km 격자 / ~10 km grid.</small></div>';
 lg += '<div><small><b>현대 모델 추정치로 아브라함 시대와 다를 수 있습니다. / Modern model estimate; conditions in Abraham\'s time may have differed.</b></small></div>';
+lg += '</div>';
 lg += '<div class="t"><label><input type="checkbox" id="chkSat"> 위성 사진으로 보기 / Satellite imagery</label></div>';
 document.getElementById('legend-body').innerHTML = lg;
 if (window.matchMedia('(max-width:650px)').matches) document.getElementById('legend').removeAttribute('open');
+document.getElementById('denToggle').addEventListener('click', function () {
+  var body = document.getElementById('denBody'), hide = body.style.display !== 'none';
+  body.style.display = hide ? 'none' : ''; this.textContent = hide ? '▸ 펼치기' : '▾ 접기'; this.setAttribute('aria-expanded', hide ? 'false' : 'true');
+});
 document.getElementById('chkDensity').addEventListener('change', function (e) { lyr_Density.setVisible(e.target.checked); });
 function setSat(on) { lyr_Imagery.setVisible(on); lyr_Hybrid.setVisible(on); lyr_Base.setVisible(!on); }
 document.getElementById('chkSat').addEventListener('change', function (e) { setSat(e.target.checked); });
