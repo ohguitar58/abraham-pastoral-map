@@ -1,8 +1,8 @@
 var fmt = new ol.format.GeoJSON();
 var proj = {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'};
-var COLORS = ['rgba(254,240,170,0.38)','rgba(253,208,120,0.42)','rgba(244,160,80,0.46)','rgba(214,100,50,0.5)','rgba(150,50,40,0.55)'];
+var COLORS = ['rgba(237,248,233,0.55)','rgba(199,233,192,0.58)','rgba(161,217,155,0.60)','rgba(116,196,118,0.62)','rgba(49,163,84,0.66)'];
 var CLS_LABEL = ['1-10','10-30','30-80','80-150','150+'];
-var BLUE = 'rgba(37,99,235,1)', ORANGE = 'rgba(217,119,6,1)', GREEN = 'rgba(21,94,60,1)';
+var RED = 'rgba(220,38,38,1)', BLACK = 'rgba(17,24,39,1)', ORANGE = 'rgba(217,119,6,1)', LOT_BORDER = 'rgba(180,83,9,1)', GREEN = 'rgba(21,94,60,1)';
 
 var lyr_Density = new ol.layer.Vector({
   source: new ol.source.Vector({features: fmt.readFeatures(json_Glw4Density, proj)}),
@@ -15,61 +15,94 @@ function textStyle(txt, color, off, size, offx) {
   return new ol.style.Text({text: txt, font: (size || 13) + "px 'Noto Sans KR','Noto Sans CJK KR',sans-serif", fill: new ol.style.Fill({color: color || '#172033'}),
     stroke: new ol.style.Stroke({color: '#fff', width: 3.5}), offsetY: off || 0, offsetX: offx || 0, textAlign: 'center', overflow: true});
 }
-var lyr_Regions = new ol.layer.Vector({
-  source: new ol.source.Vector({features: kind('region')}),
-  style: function (f) { return new ol.style.Style({
-    stroke: new ol.style.Stroke({color: GREEN, width: 2.5, lineDash: [8, 6]}),
-    fill: new ol.style.Fill({color: 'rgba(21,94,60,0.06)'}), text: textStyle(f.get('label'), GREEN, f.get('name').indexOf('요르단') === 0 ? -40 : (f.get('name').indexOf('네게브') === 0 ? 34 : 0), 13, f.get('name').indexOf('요르단') === 0 ? 135 : 0)}); }
-});
 var lyr_Lot = new ol.layer.Vector({
   source: new ol.source.Vector({features: kind('lot_region').concat(kind('sodom'))}),
   style: function (f) {
     var sod = f.get('kind') === 'sodom';
     return new ol.style.Style({
-      stroke: new ol.style.Stroke({color: ORANGE, width: sod ? 2 : 2.5, lineDash: sod ? [2, 7] : [8, 5], lineCap: 'round'}),
-      fill: new ol.style.Fill({color: sod ? 'rgba(217,119,6,0.10)' : 'rgba(217,119,6,0.16)'}),
-      text: textStyle(f.get('label'), '#9a4f00', sod ? 70 : 0, 12, sod ? 0 : 110)});
+      stroke: new ol.style.Stroke({color: LOT_BORDER, width: sod ? 2 : 3.5, lineDash: sod ? [2, 7] : [12, 6], lineCap: 'round'}),
+      fill: new ol.style.Fill({color: sod ? 'rgba(217,119,6,0.10)' : 'rgba(217,119,6,0.34)'}),
+      text: textStyle(f.get('label'), '#92400e', sod ? 70 : 0, sod ? 12 : 13.5, sod ? 0 : 110)});
   }
 });
 var lyr_Line = new ol.layer.Vector({
   source: new ol.source.Vector({features: kind('line')}),
-  style: function (f) { return new ol.style.Style({
-    stroke: new ol.style.Stroke({color: '#475569', width: 3, lineDash: [10, 7]}),
-    text: new ol.style.Text({text: f.get('label'), placement: 'line', font: "12.5px 'Noto Sans KR','Noto Sans CJK KR',sans-serif", fill: new ol.style.Fill({color: '#334155'}), stroke: new ol.style.Stroke({color: '#fff', width: 3.5}), overflow: true, textBaseline: 'bottom', offsetY: -2, maxAngle: 0.6})}); }
+  style: function (f) {
+    var st = arrowStyles(f, '#475569', 3, [10, 7]);
+    st[0].setText(new ol.style.Text({text: f.get('label'), placement: 'line', font: "12.5px 'Noto Sans KR','Noto Sans CJK KR',sans-serif", fill: new ol.style.Fill({color: '#334155'}), stroke: new ol.style.Stroke({color: '#fff', width: 3.5}), overflow: true, textBaseline: 'bottom', offsetY: -2, maxAngle: 0.6}));
+    return st; }
 });
-var pointSrc = new ol.source.Vector({features: kind('abraham')});
+var ARROW = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M2 2 L14 8 L2 14 Z" fill="COLOR"/></svg>');
+function arrowStyles(f, color, width, dash) {
+  var styles = [new ol.style.Style({stroke: new ol.style.Stroke({color: color, width: width, lineDash: dash})})];
+  var g = f.getGeometry();
+  var geoms = g.getType() === 'MultiLineString' ? g.getLineStrings() : [g];
+  geoms.forEach(function (ls) {
+    ls.forEachSegment(function (p0, p1) {
+      var dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 22000) return;
+      var t = len > 90000 ? 0.5 : 0.82;
+      styles.push(new ol.style.Style({
+        geometry: new ol.geom.Point([p0[0] + dx * t, p0[1] + dy * t]),
+        image: new ol.style.Icon({src: ARROW.replace('COLOR', encodeURIComponent(color)), anchor: [0.5, 0.5], rotateWithView: true, rotation: -Math.atan2(dy, dx)})
+      }));
+    });
+  });
+  return styles;
+}
+var ROUTE_COLOR = 'rgba(100,116,139,0.95)';
+var lyr_Route = new ol.layer.Vector({
+  source: new ol.source.Vector({features: kind('route')}),
+  style: function (f) { return arrowStyles(f, ROUTE_COLOR, 2, [3, 6]); },
+  interactive: false
+});
+var pointSrc = new ol.source.Vector({features: kind('herd').concat(kind('journey'))});
 var lyr_Points = new ol.layer.Vector({source: pointSrc, style: function (f) {
-  return new ol.style.Style({image: new ol.style.Circle({radius: 8, fill: new ol.style.Fill({color: BLUE}), stroke: new ol.style.Stroke({color: '#fff', width: 2})})});
+  var herd = f.get('kind') === 'herd';
+  var circle = new ol.style.Style({image: new ol.style.Circle({radius: 10, fill: new ol.style.Fill({color: herd ? RED : BLACK}), stroke: new ol.style.Stroke({color: '#fff', width: 2})})});
+  var num = new ol.style.Style({text: new ol.style.Text({text: String(f.get('n') || ''), font: "bold 11px 'Noto Sans KR','Noto Sans CJK KR',sans-serif", fill: new ol.style.Fill({color: '#fff'}), offsetY: 1})});
+  return [circle, num];
 }});
 var lyr_PointLabels = new ol.layer.Vector({source: pointSrc, declutter: true, interactive: false, style: function (f) {
-  var n = f.get('name'), t = textStyle(f.get('label'), '#172033', -20, 14);
-  if (n.indexOf('브엘세바') === 0) t.setOffsetY(22);
+  var n = f.get('name'), t = textStyle(f.get('label'), '#172033', -24, 14);
+  if (n.indexOf('브엘세바') === 0) t.setOffsetY(24);
   if (n.indexOf('마므레') === 0) { t.setTextAlign('left'); t.setOffsetX(12); t.setOffsetY(-6); }
   if (n.indexOf('그랄') === 0) { t.setTextAlign('right'); t.setOffsetX(-12); t.setOffsetY(-14); }
   if (n.indexOf('헤브론') === 0) { t.setTextAlign('right'); t.setOffsetX(-12); t.setOffsetY(8); }
+  if (n.indexOf('우르') === 0) { t.setTextAlign('left'); t.setOffsetX(14); t.setOffsetY(6); }
+  if (n.indexOf('하란') === 0) { t.setTextAlign('left'); t.setOffsetX(14); t.setOffsetY(4); }
+  if (n.indexOf('애굽') === 0) { t.setOffsetY(18); }
+  if (n.indexOf('살렘') === 0) { t.setTextAlign('left'); t.setOffsetX(14); t.setOffsetY(10); }
+  if (n.indexOf('단') === 0) { t.setTextAlign('left'); t.setOffsetX(14); t.setOffsetY(-4); }
   return new ol.style.Style({text: t});
 }});
 
-var DATA_EXT = ol.proj.transformExtent([33.8, 29.4, 37.6, 33.6], 'EPSG:4326', 'EPSG:3857');
 var view = new ol.View({center: ol.proj.fromLonLat([35.2, 31.95]), zoom: 8});
-var map = new ol.Map({target: 'map', layers: [lyr_Base, lyr_Density, lyr_Regions, lyr_Lot, lyr_Line, lyr_Points, lyr_PointLabels], view: view,
+var map = new ol.Map({target: 'map', layers: [lyr_Imagery, lyr_Base, lyr_SatLabels, lyr_Density, lyr_Lot, lyr_Route, lyr_Line, lyr_Points, lyr_PointLabels], view: view,
   controls: ol.control.defaults.defaults({attribution: false})});
-var EXTENT = ol.proj.transformExtent([34.0, 30.4, 36.5, 33.55], 'EPSG:4326', 'EPSG:3857');
-function fit() { view.fit(EXTENT, {size: map.getSize()}); }
+var EXTENT = ol.proj.transformExtent([30.2, 29.7, 47.2, 38.1], 'EPSG:4326', 'EPSG:3857');
+function fit() { var mob = window.matchMedia('(max-width:650px)').matches; view.fit(EXTENT, {size: map.getSize(), padding: mob ? [24, 16, 24, 16] : [30, 60, 40, 420]}); }
 fit();
 
 // legend
 var lg = '<div class="t">장소 / Places</div>' +
- '<div class="i"><span class="dot" style="background:' + BLUE + '"></span>아브라함 Abraham</div>' +
- '<div class="i"><span class="sw" style="background:rgba(217,119,6,.18);border:2px dashed ' + ORANGE + '"></span>롯 Lot</div>' +
- '<div class="i"><span class="sw" style="background:rgba(21,94,60,.08);border:2px dashed ' + GREEN + '"></span>오늘 목축이 이어지는 곳 / Herding today</div>' +
+ '<div class="i"><span class="dot" style="background:' + RED + '"></span>목축 지점(번호는 창세기 순서) / Herding stops (Genesis order)</div>' +
+ '<div class="i"><span class="dot" style="background:' + BLACK + '"></span>다른 행보 지점 / Other journey stops</div>' +
+ '<div class="i"><span class="ln" style="border-top:2px dashed rgba(100,116,139,.9)"></span>여정 연결선(번호 순, 직선·실제 경로 아님) / Connectors (numbered order, not the actual route)</div>' +
+ '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>롯이 택한 요단 지역 / Lot\'s Jordan plain</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
- '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>';
+ '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>' +
+ '<div class="t"><label><input type="checkbox" id="chkSat"> 위성 사진으로 보기 / Satellite imagery</label></div>';
 for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + '"></span>' + CLS_LABEL[i] + ' /km²</div>';
 lg += '<div><small>방목지 경계가 아닙니다. 상업 농장의 양과 염소도 포함합니다. / Not grazing boundaries; includes commercial farms. 약 10 km 격자 / ~10 km grid.</small></div>';
+lg += '<div><small><b>현대 모델 추정치로 아브라함 시대와 다를 수 있습니다. / Modern model estimate; conditions in Abraham\'s time may have differed.</b></small></div>';
 document.getElementById('legend-body').innerHTML = lg;
 if (window.matchMedia('(max-width:650px)').matches) document.getElementById('legend').removeAttribute('open');
 document.getElementById('chkDensity').addEventListener('change', function (e) { lyr_Density.setVisible(e.target.checked); });
+function setSat(on) { lyr_Imagery.setVisible(on); lyr_SatLabels.setVisible(on); lyr_Base.setVisible(!on); }
+document.getElementById('chkSat').addEventListener('change', function (e) { setSat(e.target.checked); });
+if (/[?&]sat=1/.test(location.search)) { document.getElementById('chkSat').checked = true; setSat(true); }
 
 // popup
 var pop = document.getElementById('popup'), popc = document.getElementById('popup-content');
@@ -78,7 +111,7 @@ pop.style.left = '0'; pop.style.display = 'block'; overlay.setElement(pop);
 map.addOverlay(overlay);
 pop.style.left = '-120px';
 function show(f, coord) {
-  popc.innerHTML = '<h3>' + f.get('name') + '</h3>' + f.get('html');
+  var num = f.get('n'); popc.innerHTML = '<h3>' + (num ? num + '. ' : '') + f.get('name') + '</h3>' + f.get('html');
   overlay.setPosition(coord);
 }
 map.on('singleclick', function (e) {
@@ -90,7 +123,8 @@ map.on('singleclick', function (e) {
 document.getElementById('popup-closer').addEventListener('click', function (e) { e.preventDefault(); overlay.setPosition(undefined); });
 map.on('pointermove', function (e) { map.getTargetElement().style.cursor = map.hasFeatureAtPixel(e.pixel, {layerFilter: function (l) { return l !== lyr_Density && l !== lyr_PointLabels && l !== lyr_Base; }}) ? 'pointer' : ''; });
 
-window.addEventListener('load', function () { map.updateSize(); fit(); });
+window.addEventListener('load', function () { map.updateSize(); if (!/[?&]open=/.test(location.search)) fit(); });
+if (!/[?&]open=/.test(location.search)) [800, 2000, 4000].forEach(function (ms) { setTimeout(function () { map.updateSize(); fit(); }, ms); });
 // ?open=<name prefix> opens that popup (for testing and for deep links)
 (function () {
   var m = /[?&]open=([^&]+)/.exec(location.search);
