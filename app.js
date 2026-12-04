@@ -1,6 +1,6 @@
 var fmt = new ol.format.GeoJSON();
 var proj = {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'};
-var COLORS = ['rgba(199,233,192,0.20)','rgba(161,217,155,0.24)','rgba(116,196,118,0.27)','rgba(49,163,84,0.30)','rgba(11,61,30,0.33)'];
+var COLORS = ['rgba(247,247,247,0.20)','rgba(204,204,204,0.24)','rgba(150,150,150,0.27)','rgba(99,99,99,0.30)','rgba(37,37,37,0.33)'];
 var CLS_LABEL = ['1-10','10-30','30-80','80-150','150+'];
 var RED = 'rgba(220,38,38,1)', BLACK = 'rgba(17,24,39,1)', ORANGE = 'rgba(217,119,6,1)', LOT_BORDER = 'rgba(180,83,9,1)', GREEN = 'rgba(21,94,60,1)';
 
