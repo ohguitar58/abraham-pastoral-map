@@ -115,7 +115,8 @@ document.getElementById('denToggle').addEventListener('click', function () {
   body.style.display = hide ? 'none' : ''; this.textContent = hide ? '▸ 펼치기' : '▾ 접기'; this.setAttribute('aria-expanded', hide ? 'false' : 'true');
 });
 document.getElementById('chkDensity').addEventListener('change', function (e) { lyr_Density.setVisible(e.target.checked); });
-function setSat(on) { lyr_Imagery.setVisible(on); lyr_Hybrid.setVisible(on); lyr_Base.setVisible(!on); }
+function setSat(on) { lyr_Imagery.setVisible(on); lyr_Hybrid.setVisible(on); lyr_Base.setVisible(!on);
+  document.getElementById('esri').innerHTML = on ? 'Powered by Esri &middot; Imagery &copy; Esri, Maxar, Earthstar Geographics and the GIS User Community' : 'Powered by Esri &middot; &copy; Esri and its data providers'; }
 document.getElementById('chkSat').addEventListener('change', function (e) { setSat(e.target.checked); });
 if (/[?&]sat=1/.test(location.search)) { document.getElementById('chkSat').checked = true; setSat(true); }
 

@@ -28,7 +28,8 @@ html,body{height:100%;margin:0;font-family:'Noto Sans KR','Noto Sans CJK KR',san
 #popup .src,#popup .src a{font-size:12.5px}
 #popup p.gm{margin:.3em 0 .2em}
 #popup .pg{max-height:42vh;overflow-y:auto}
-#credits{position:absolute;right:0;bottom:0;z-index:2;background:rgba(255,255,255,.85);font-size:11px;padding:2px 6px;max-width:60vw;line-height:1.35}
+#esri{position:absolute;right:0;bottom:0;z-index:3;background:rgba(255,255,255,.92);font-size:12px;font-weight:bold;color:#111;padding:2px 8px;max-width:75vw;line-height:1.35}
+#credits{position:absolute;right:0;bottom:21px;z-index:2;background:rgba(255,255,255,.85);font-size:11px;padding:2px 6px;max-width:60vw;line-height:1.35}
 #credits summary{cursor:pointer}
 #credits a{color:#1d4ed8}
 .ol-attribution{display:none}
@@ -40,6 +41,7 @@ html,body{height:100%;margin:0;font-family:'Noto Sans KR','Noto Sans CJK KR',san
 <div id="map">
  <div id="popup" style="display:none"><a href="#" id="popup-closer">&times;</a><div id="popup-content" class="pg"></div></div>
  <details id="legend" open><summary class="t" style="cursor:pointer">범례 / Legend</summary><div id="legend-body"></div></details>
+ <div id="esri">Powered by Esri &middot; &copy; Esri and its data providers</div>
  <details id="credits"><summary>출처 / Credits</summary>
   <div>양과 염소 밀도: FAO GLW4 2020 (CC BY 4.0, Gilbert et al.), 모델 추정치 / Sheep and goat density: FAO Gridded Livestock of the World 4, 2020 (CC BY 4.0, Gilbert et al.), model estimate.<br>
   좌표 / Coordinates: Wikidata (CC0), Tel Haror: openbible.info.<br>
