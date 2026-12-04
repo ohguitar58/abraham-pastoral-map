@@ -1,12 +1,12 @@
 var fmt = new ol.format.GeoJSON();
 var proj = {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'};
-var COLORS = ['rgba(247,247,247,0.20)','rgba(204,204,204,0.24)','rgba(150,150,150,0.27)','rgba(99,99,99,0.30)','rgba(37,37,37,0.33)'];
-var CLS_LABEL = ['1-10','10-30','30-80','80-150','150+'];
+var COLORS = ['rgba(230,230,230,0.25)','rgba(175,175,175,0.32)','rgba(120,120,120,0.40)','rgba(60,60,60,0.48)'];
+var CLS_LABEL = ['1-10','10-30','30-80','80+'];
 var RED = 'rgba(220,38,38,1)', BLACK = 'rgba(17,24,39,1)', ORANGE = 'rgba(217,119,6,1)', LOT_BORDER = 'rgba(180,83,9,1)', GREEN = 'rgba(21,94,60,1)';
 
 var lyr_Density = new ol.layer.Vector({
   source: new ol.source.Vector({features: fmt.readFeatures(json_Glw4Density, proj)}),
-  style: function (f) { return new ol.style.Style({fill: new ol.style.Fill({color: COLORS[f.get('cls')]})}); },
+  style: function (f) { return new ol.style.Style({fill: new ol.style.Fill({color: COLORS[Math.min(f.get('cls'), 3)]})}); },
   interactive: false
 });
 var all = fmt.readFeatures(json_Features, proj);
@@ -111,7 +111,7 @@ var lg = '<div class="t">장소 / Places</div>' +
  '<div class="i"><span class="sw" style="background:rgba(217,119,6,.34);border:2.5px dashed ' + LOT_BORDER + '"></span>소돔(위치 미확정) / Sodom (location uncertain)</div>' +
  '<div class="i"><span class="ln" style="border-top:3px dashed #475569"></span>설교에 나온 부분 / Part in the sermon</div>' +
  '<div class="t"><label><input type="checkbox" id="chkDensity" checked> 양과 염소 밀도(모델 추정) / Sheep and goat density (model estimate)</label></div>';
-for (var i = 0; i < 5; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + '"></span>' + CLS_LABEL[i] + ' /km²</div>';
+for (var i = 0; i < 4; i++) lg += '<div class="i"><span class="sw" style="background:' + COLORS[i] + '"></span>' + CLS_LABEL[i] + ' /km²</div>';
 lg += '<div><small>방목지 경계가 아닙니다. 상업 농장의 양과 염소도 포함합니다. / Not grazing boundaries; includes commercial farms. 약 10 km 격자 / ~10 km grid.</small></div>';
 lg += '<div><small><b>현대 모델 추정치로 아브라함 시대와 다를 수 있습니다. / Modern model estimate; conditions in Abraham\'s time may have differed.</b></small></div>';
 lg += '<div class="t"><label><input type="checkbox" id="chkSat"> 위성 사진으로 보기 / Satellite imagery</label></div>';
