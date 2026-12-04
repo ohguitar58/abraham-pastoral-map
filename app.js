@@ -28,39 +28,45 @@ var lyr_Lot = new ol.layer.Vector({
 var lyr_Line = new ol.layer.Vector({
   source: new ol.source.Vector({features: kind('line')}),
   style: function (f) {
-    var st = arrowStyles(f, '#475569', 3, [10, 7]);
+    var st = arrowStyles(f, '#475569', '#334155', 3, [10, 7]);
     st[0].setText(new ol.style.Text({text: f.get('label'), placement: 'line', font: "12.5px 'Noto Sans KR','Noto Sans CJK KR',sans-serif", fill: new ol.style.Fill({color: '#334155'}), stroke: new ol.style.Stroke({color: '#fff', width: 3.5}), overflow: true, textBaseline: 'bottom', offsetY: -2, maxAngle: 0.6}));
     return st; }
 });
-var ARROW = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M2 2 L14 8 L2 14 Z" fill="COLOR"/></svg>');
-function arrowStyles(f, color, width, dash) {
+/* Arrow style matched to the Necho march map (jezreel3-map): triangle RegularShape,
+   same color as the line with a darker edge, one mid-segment plus one near the end of the last leg. */
+function triArrow(pt, ang, color, edge, r) {
+  return new ol.style.Style({geometry: new ol.geom.Point(pt),
+    image: new ol.style.RegularShape({points: 3, radius: r || 9, rotation: Math.PI / 2 - ang,
+      fill: new ol.style.Fill({color: color}), stroke: new ol.style.Stroke({color: edge, width: 1.2})})});
+}
+function arrowStyles(f, color, edge, width, dash) {
   var styles = [new ol.style.Style({stroke: new ol.style.Stroke({color: color, width: width, lineDash: dash})})];
   var g = f.getGeometry();
   var geoms = g.getType() === 'MultiLineString' ? g.getLineStrings() : [g];
   geoms.forEach(function (ls) {
-    ls.forEachSegment(function (p0, p1) {
-      var dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    var c = ls.getCoordinates();
+    for (var i = 1; i < c.length; i++) {
+      var a = c[i - 1], b = c[i];
+      var dx = b[0] - a[0], dy = b[1] - a[1];
       var len = Math.sqrt(dx * dx + dy * dy);
-      if (len < 22000) return;
-      var t = len > 90000 ? 0.5 : 0.82;
-      styles.push(new ol.style.Style({
-        geometry: new ol.geom.Point([p0[0] + dx * t, p0[1] + dy * t]),
-        image: new ol.style.Icon({src: ARROW.replace('COLOR', encodeURIComponent(color)), anchor: [0.5, 0.5], rotateWithView: true, rotation: -Math.atan2(dy, dx)})
-      }));
-    });
+      if (len < 22000) continue;
+      var ang = Math.atan2(dy, dx);
+      var mid = (i === c.length - 1) ? [b[0] - dx * 0.1, b[1] - dy * 0.1] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      styles.push(triArrow(mid, ang, color, edge, 9));
+    }
   });
   return styles;
 }
-var ROUTE_COLOR = 'rgba(100,116,139,0.95)';
+var ROUTE_COLOR = 'rgba(100,116,139,0.95)', ROUTE_EDGE = 'rgba(51,65,85,0.95)';
 var lyr_Route = new ol.layer.Vector({
   source: new ol.source.Vector({features: kind('route')}),
-  style: function (f) { return arrowStyles(f, ROUTE_COLOR, 2, [3, 6]); },
+  style: function (f) { return arrowStyles(f, ROUTE_COLOR, ROUTE_EDGE, 3.5, [12, 9]); },
   interactive: false
 });
 var pointSrc = new ol.source.Vector({features: kind('herd').concat(kind('journey'))});
 var lyr_Points = new ol.layer.Vector({source: pointSrc, style: function (f) {
   var herd = f.get('kind') === 'herd';
-  var circle = new ol.style.Style({image: new ol.style.Circle({radius: 10, fill: new ol.style.Fill({color: herd ? RED : BLACK}), stroke: new ol.style.Stroke({color: '#fff', width: 2})})});
+  var circle = new ol.style.Style({image: new ol.style.Circle({radius: 10, fill: new ol.style.Fill({color: herd ? RED : BLACK}), stroke: new ol.style.Stroke({color: herd ? '#7f1d1d' : '#000', width: 2.5})})});
   var num = new ol.style.Style({text: new ol.style.Text({text: String(f.get('n') || ''), font: "bold 11px 'Noto Sans KR','Noto Sans CJK KR',sans-serif", fill: new ol.style.Fill({color: '#fff'}), offsetY: 1})});
   return [circle, num];
 }});
@@ -79,9 +85,9 @@ var lyr_PointLabels = new ol.layer.Vector({source: pointSrc, declutter: true, in
 }});
 
 var view = new ol.View({center: ol.proj.fromLonLat([35.2, 31.95]), zoom: 8});
-var map = new ol.Map({target: 'map', layers: [lyr_Imagery, lyr_Base, lyr_SatLabels, lyr_Density, lyr_Lot, lyr_Route, lyr_Line, lyr_Points, lyr_PointLabels], view: view,
+var map = new ol.Map({target: 'map', layers: [lyr_Imagery, lyr_Base, lyr_Hybrid, lyr_Density, lyr_Lot, lyr_Route, lyr_Line, lyr_Points, lyr_PointLabels], view: view,
   controls: ol.control.defaults.defaults({attribution: false})});
-var EXTENT = ol.proj.transformExtent([30.2, 29.7, 47.2, 38.1], 'EPSG:4326', 'EPSG:3857');
+var EXTENT = ol.proj.transformExtent([33.9, 30.3, 36.8, 33.75], 'EPSG:4326', 'EPSG:3857');
 function fit() { var mob = window.matchMedia('(max-width:650px)').matches; view.fit(EXTENT, {size: map.getSize(), padding: mob ? [24, 16, 24, 16] : [30, 60, 40, 420]}); }
 fit();
 
@@ -100,7 +106,7 @@ lg += '<div><small><b>현대 모델 추정치로 아브라함 시대와 다를 �
 document.getElementById('legend-body').innerHTML = lg;
 if (window.matchMedia('(max-width:650px)').matches) document.getElementById('legend').removeAttribute('open');
 document.getElementById('chkDensity').addEventListener('change', function (e) { lyr_Density.setVisible(e.target.checked); });
-function setSat(on) { lyr_Imagery.setVisible(on); lyr_SatLabels.setVisible(on); lyr_Base.setVisible(!on); }
+function setSat(on) { lyr_Imagery.setVisible(on); lyr_Hybrid.setVisible(on); lyr_Base.setVisible(!on); }
 document.getElementById('chkSat').addEventListener('change', function (e) { setSat(e.target.checked); });
 if (/[?&]sat=1/.test(location.search)) { document.getElementById('chkSat').checked = true; setSat(true); }
 

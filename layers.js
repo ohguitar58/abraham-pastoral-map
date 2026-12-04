@@ -14,7 +14,15 @@ var lyr_Imagery = new ol.layer.Tile({
   }),
   visible: false, title: 'Satellite (Esri World Imagery)'
 });
-var lyr_SatLabels = new ol.layer.VectorTile({declutter: true, visible: false, title: 'Place labels'});
+/* Hybrid reference overlay for the satellite view: country boundaries + place names (his choice).
+   Esri World Boundaries and Places reference service, free with the same Esri attribution. */
+var lyr_Hybrid = new ol.layer.Tile({
+  source: new ol.source.XYZ({
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    attributions: 'Reference: Esri &middot; World Boundaries and Places'
+  }),
+  visible: false, title: 'Hybrid reference (borders + places)'
+});
 var lyr_Base = new ol.layer.VectorTile({declutter: true, title: 'Charted Territory (Esri)'});
 var basemapReady = fetch('https://www.arcgis.com/sharing/rest/content/items/1c365daf37a744fbad748b67aa69dac8/resources/styles/root.json')
   .then(function (r) { return r.json(); })
@@ -25,11 +33,6 @@ var basemapReady = fetch('https://www.arcgis.com/sharing/rest/content/items/1c36
       src.tiles = ['https://basemaps.arcgis.com/arcgis/rest/services/World_Basemap_v2/VectorTileServer/tile/{z}/{y}/{x}.pbf'];
     });
     style.layers = style.layers.filter(function (l) { return HIDE_SOURCE_LAYERS.indexOf(l['source-layer']) < 0; });
-    var labelStyle = JSON.parse(JSON.stringify(style));
-    labelStyle.layers = labelStyle.layers.filter(function (l) {
-      return l.type === 'symbol' && l.layout && l.layout['text-field'];
-    });
-    if (labelStyle.layers.length) olms.applyStyle(lyr_SatLabels, labelStyle, 'esri');
     return olms.applyStyle(lyr_Base, style, 'esri');
   })
   .then(function () {
