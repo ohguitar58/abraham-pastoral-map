@@ -1,7 +1,7 @@
 var fmt = new ol.format.GeoJSON();
 var proj = {dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857'};
 var COLORS = ['rgba(230,230,230,0.25)','rgba(190,190,190,0.30)','rgba(150,150,150,0.36)','rgba(105,105,105,0.42)','rgba(60,60,60,0.48)'];
-var CLS_LABEL = ['1-5.3','5.3-14.7','14.7-35.7','35.7-100','100+'];
+var CLS_LABEL = ['1-10','10-30','30-80','80-150','150+'];
 var RED = 'rgba(220,38,38,1)', BLACK = 'rgba(17,24,39,1)', ORANGE = 'rgba(217,119,6,1)', LOT_BORDER = 'rgba(180,83,9,1)', GREEN = 'rgba(21,94,60,1)';
 
 var lyr_Density = new ol.layer.Vector({
