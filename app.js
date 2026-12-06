@@ -127,7 +127,10 @@ pop.style.left = '0'; pop.style.display = 'block'; overlay.setElement(pop);
 map.addOverlay(overlay);
 pop.style.left = '-120px';
 function show(f, coord) {
-  var num = f.get('n'); popc.innerHTML = '<h3>' + (num ? num + '. ' : '') + f.get('name') + '</h3>' + f.get('html');
+  var num = f.get('n'); var gmFramed = true; try { gmFramed = window.self !== window.top; } catch (e) { gmFramed = true; }
+  var ph = f.get('html');
+  if (gmFramed) { ph = ph.replace(/<p class="gm">[\s\S]*?<\/p>/g, '<p class="gm"><span class="pp-ref">전체 화면에서 열면 구글 지도로 볼 수 있습니다.<br>Open the map in a new tab to see this place on Google Maps.</span><br><a href="https://ohguitar58.github.io/abraham-pastoral-map/" target="_blank" rel="noopener">전체 화면으로 열기 / Open full screen</a></p>'); }
+  popc.innerHTML = '<h3>' + (num ? num + '. ' : '') + f.get('name') + '</h3>' + ph;
   overlay.setPosition(coord);
 }
 map.on('singleclick', function (e) {
