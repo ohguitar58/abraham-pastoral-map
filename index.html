@@ -9,7 +9,10 @@
 html,body{height:100%;margin:0;font-family:'Noto Sans KR','Noto Sans CJK KR',sans-serif;color:#172033}
 #map{width:100%;height:100%}
 .ol-control button{background:#f8f8f8!important;color:#444!important;border-radius:0}
-#legend{position:absolute;left:56px;top:8px;z-index:2;background:rgba(255,255,255,.93);border-radius:8px;padding:8px 12px;box-shadow:0 1px 6px rgba(0,0,0,.35);font-size:13px;line-height:1.5;max-width:330px;max-height:70vh;overflow-y:auto;box-sizing:border-box}
+#legend{position:absolute;left:56px;top:52px;z-index:2;background:rgba(255,255,255,.93);border-radius:8px;padding:8px 12px;box-shadow:0 1px 6px rgba(0,0,0,.35);font-size:13px;line-height:1.5;max-width:330px;max-height:70vh;overflow-y:auto;box-sizing:border-box}
+#maptitle{position:absolute;left:56px;top:8px;z-index:2;background:rgba(255,255,255,.93);border-radius:8px;padding:3px 12px 4px;box-shadow:0 1px 6px rgba(0,0,0,.35);line-height:1.25;max-width:calc(100vw - 130px);box-sizing:border-box;pointer-events:none}
+#maptitle b{display:block;font-size:15px}
+#maptitle span{display:block;font-size:11.5px;color:#555}
 #legend summary{outline:none}
 #legend .t{font-weight:bold;font-size:13.5px;margin:4px 0 2px}
 #legend .t:first-child{margin-top:0}
@@ -40,6 +43,7 @@ html,body{height:100%;margin:0;font-family:'Noto Sans KR','Noto Sans CJK KR',san
 <body>
 <div id="map">
  <div id="popup" style="display:none"><a href="#" id="popup-closer">&times;</a><div id="popup-content" class="pg"></div></div>
+ <div id="maptitle"><b>아브라함의 행보</b><span>Abraham's Journey</span></div>
  <details id="legend" open><summary class="t" style="cursor:pointer">범례 / Legend</summary><div id="legend-body"></div></details>
  <div id="esri">Powered by Esri &middot; &copy; Esri and its data providers</div>
  <details id="credits"><summary>출처 / Credits</summary>
